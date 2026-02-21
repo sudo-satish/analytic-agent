@@ -4,7 +4,7 @@ const { z } = require("zod");
 const { createAnalyticAgent } = require('../agent/analyticAgent');
 const { HumanMessage, AIMessage } = require("@langchain/core/messages");
 
-const mongoAnalyticsAdapter = require('../adapters/MongoAnalyticsAdapter');
+const dbLayer = require('../adapters/DatabaseLayer');
 
 class AgentService {
     constructor() {
@@ -19,7 +19,7 @@ class AgentService {
             async ({ queryWhatDataYouNeed }) => {
                 console.log(`\n[Tool Execution] Running analytics query '${queryWhatDataYouNeed}'...`);
                 try {
-                    const result = await mongoAnalyticsAdapter.executeQuery(queryWhatDataYouNeed);
+                    const result = await dbLayer.executeQuery(queryWhatDataYouNeed);
                     return JSON.stringify(result);
                 } catch (error) {
                     console.error('Error executing analytical query:', error.message);

@@ -10,5 +10,47 @@ services:
       - mongodb_data:/data/db
     restart: unless-stopped
 
+  saphana:
+    image: saplabs/hanaexpress:2.00.088.00.20251110.1
+    container_name: analytics_bot_hana
+    hostname: 2a6265bd86a7
+    ports:
+      - "39013:39013" # SystemDB SQL Port
+      - "39015:39015" # TenantDB SQL Port
+      - "39017:39017"
+      - "39041-39045:39041-39045"
+      - "1128-1129:1128-1129"
+      - "59013-59014:59013-59014"
+    environment:
+      - HANA_MASTER_PASSWORD=${HANA_MASTER_PASSWORD:-AnalyticsBot_123!}
+    # Since SAP HANA express docker image requires password via JSON or specific script argument, 
+    # we're simplifying the environment setup. 
+    # Note: Starting SAP HANA Express requires up to 16GB+ RAM. Make sure your docker desktop/daemon has enough resources.
+    # We will pass a script to agree to license and set the password.
+    command: --agree-to-sap-license --master-password ${HANA_MASTER_PASSWORD:-AnalyticsBot_123!}
+    # For actual HANA Express setup, the password requires complex setup, using default image arguments.
+    volumes:
+      - saphana_data:/hana/mounts
+    sysctls:
+      - kernel.shmmax=1073741824
+      - kernel.shmmni=4096
+      - kernel.shmall=8388608
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: analytics_bot_postgres
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=${PG_USER:-postgres}
+      - POSTGRES_PASSWORD=${PG_PASSWORD:-AnalyticsBot_PG_123!}
+      - POSTGRES_DB=${PG_DB:-analytics_bot_db}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
 volumes:
   mongodb_data:
+  saphana_data:
+  postgres_data:
